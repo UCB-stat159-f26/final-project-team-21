@@ -1,0 +1,25 @@
+name: bpd-final
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  # ---- R and the R Jupyter kernel ----
+  - r-base=4.4
+  - r-irkernel
+  # ---- R packages for the analysis ----
+  - r-dplyr
+  - r-tidyr
+  - r-readr
+  - r-ggplot2
+  - r-lubridate
+  - r-stringr
+  - r-purrr
+  - r-here
+  # ---- R testing ----
+  - r-testthat
+  # ---- Running notebooks ----
+  - python=3.12
+  - jupyterlab
+  - nbconvert
+  - nbclient
+  - make

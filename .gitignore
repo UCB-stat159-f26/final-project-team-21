@@ -1,0 +1,35 @@
+# ---- OS / editor clutter ----
+.DS_Store
+Thumbs.db
+.vscode/
+.positron/
+.idea/
+*.swp
+
+# ---- R ----
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+.Ruserdata
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ---- Python (Binder / tooling) ----
+__pycache__/
+*.py[cod]
+
+# ---- Build output ----
+_build/
+
+# ---- Data ----
+# Raw downloads larger than GitHub's 100 MB limit stay local.
+# Commit the trimmed CSVs in data/processed/ instead.
+data/raw/*.zip
+data/raw/*_full.csv
+
+# ---- Secrets ----
+.env
+.Renviron
