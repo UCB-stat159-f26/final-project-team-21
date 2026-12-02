@@ -15,6 +15,7 @@ dependencies:
   - r-stringr
   - r-purrr
   - r-here
+  - r-jsonlite
   # ---- R testing ----
   - r-testthat
   # ---- Running notebooks ----
