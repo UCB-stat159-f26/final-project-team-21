@@ -24,7 +24,7 @@ download dates are in [`data/README.md`](data/README.md).
 ├── data/processed/     # cleaned / intermediate tables
 ├── figures/            # saved figures
 ├── environment.yml     # conda environment
-└── Makefile            # env, all, test
+└── Makefile            # env, data, all, test
 ```
 
 ## Installation
@@ -37,6 +37,15 @@ cd final-project-team-21
 make env                  # creates (or updates) the bpd-final environment
 conda activate bpd-final
 ```
+
+## Getting the data
+
+```bash
+make data    # downloads the raw BPD datasets into data/raw/
+```
+
+See [`data/README.md`](data/README.md) for the sources and what each file
+contains.
 
 ## Running the analysis
 
