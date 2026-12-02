@@ -1,0 +1,57 @@
+Reproducible Research Standard (RRS) License
+============================================
+
+Copyright (c) 2026 Justin Kang, Joshua Sundjojo, Lance Li, Jiwoo Lee
+
+Following Victoria Stodden's "Reproducible Research Standard"
+(Stodden 2009, "Enabling Reproducible Research: Licensing for
+Scientific Innovation"), this repository licenses each kind of
+material under terms that allow reuse with attribution:
+
+  1. Code (R scripts, tests, Makefile, notebook code cells):
+     BSD 3-Clause License (full text below).
+
+  2. Text and media (notebook prose, README, website text, figures):
+     Creative Commons Attribution 4.0 International (CC BY 4.0).
+     https://creativecommons.org/licenses/by/4.0/
+
+  3. Data we derived (cleaned or aggregated tables in data/processed/):
+     CC0 1.0 Universal (public domain dedication).
+     https://creativecommons.org/publicdomain/zero/1.0/
+
+The original datasets (Stop Data, Collision / Traffic Safety data,
+Calls for Service) are published by the Berkeley Police Department
+through the BPD Transparency Hub and the City of Berkeley Open Data
+portal. They remain subject to the City of Berkeley's own terms of
+use and are not relicensed by this repository.
+
+----------------------------------------------------------------------
+BSD 3-Clause License (applies to code)
+----------------------------------------------------------------------
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
