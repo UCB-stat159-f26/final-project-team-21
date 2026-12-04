@@ -55,3 +55,22 @@ test_that("weekday is an ordered factor starting on Monday", {
   expect_equal(as.character(out$weekday), c("Mon", "Sun"))
   expect_equal(out$weekend, c(FALSE, TRUE))
 })
+
+# --- standardize_street -----------------------------------------------------
+
+test_that("different spellings of one street become the same", {
+  x <- c("7th Street", "7th St.", "Seventh Street", "7TH ST", " 7th  st ")
+  expect_equal(unique(standardize_street(x)), "7TH ST")
+})
+
+test_that("street types and MLK Jr Way are abbreviated consistently", {
+  expect_equal(standardize_street(c("Ashby Avenue", "Dwight Wy",
+                                    "MLK Jr Way", "Martin Luther King Jr Way")),
+               c("ASHBY AVE", "DWIGHT WAY",
+                 "MARTIN LUTHER KING JR WAY", "MARTIN LUTHER KING JR WAY"))
+})
+
+test_that("whole words only are replaced and NA stays NA", {
+  # "AV" -> "AVE" must not touch the "AV" inside "AVALON"
+  expect_equal(standardize_street(c("Avalon Avenue", NA)), c("AVALON AVE", NA))
+})

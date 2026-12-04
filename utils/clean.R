@@ -57,3 +57,30 @@ add_time_features <- function(df, col) {
   df$weekend <- df$weekday %in% c("Sat", "Sun")
   df
 }
+
+
+# standardize_street
+# Purpose: write one street name the same way across datasets, so that
+#   "7th Street", "7th St.", "Seventh Street" and "7TH ST" all become "7TH ST".
+# Inputs:
+#   x (character vector): street names, with or without a house number
+# Output: character vector of the same length: upper case, no periods,
+#   single spaces, numbered streets as digits ("7TH"), street types
+#   abbreviated (ST, AVE, BLVD, DR, RD, PL, CT, LN, TER, CIR) and
+#   Martin Luther King Jr Way written "MARTIN LUTHER KING JR WAY". NA stays NA.
+standardize_street <- function(x) {
+  x <- toupper(x)
+  x <- str_replace_all(x, "\\.", "")
+  x <- str_squish(x)
+  ordinals <- c(FIRST = "1ST", SECOND = "2ND", THIRD = "3RD", FOURTH = "4TH",
+                FIFTH = "5TH", SIXTH = "6TH", SEVENTH = "7TH", EIGHTH = "8TH",
+                NINTH = "9TH", TENTH = "10TH")
+  types <- c(STREET = "ST", AVENUE = "AVE", AV = "AVE", BOULEVARD = "BLVD",
+             DRIVE = "DR", ROAD = "RD", PLACE = "PL", COURT = "CT",
+             LANE = "LN", TERRACE = "TER", CIRCLE = "CIR", WY = "WAY")
+  for (w in names(ordinals)) x <- str_replace_all(x, paste0("\\b", w, "\\b"), ordinals[[w]])
+  for (w in names(types))    x <- str_replace_all(x, paste0("\\b", w, "\\b"), types[[w]])
+  x <- str_replace_all(x, "\\b(MLK|MARTIN LUTHER KING)( JR)?( WAY)?\\b",
+                       "MARTIN LUTHER KING JR WAY")
+  x
+}
