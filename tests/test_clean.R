@@ -87,3 +87,17 @@ test_that("non-intersections and NA are handled", {
   expect_equal(standardize_intersection(c("2100 7th Street", NA)),
                c("2100 7TH ST", NA))
 })
+
+# --- clean_coordinates ------------------------------------------------------
+
+test_that("points outside Berkeley become NA in both columns", {
+  out <- clean_coordinates(lat = c(37.87, 0, 38.45, NA),
+                           lon = c(-122.27, 0, -122.27, -122.27))
+  expect_equal(out$lat, c(37.87, NA, NA, NA))
+  expect_equal(out$lon, c(-122.27, NA, NA, NA))
+})
+
+test_that("character input is converted to numeric", {
+  out <- clean_coordinates("37.866", "-122.294")
+  expect_equal(out$lat, 37.866)
+})

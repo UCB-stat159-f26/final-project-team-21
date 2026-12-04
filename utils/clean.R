@@ -110,3 +110,22 @@ standardize_intersection <- function(x) {
   }, character(1), USE.NAMES = FALSE)
   keys[match(x, ux)]
 }
+
+
+# clean_coordinates
+# Purpose: blank out coordinates that cannot be in Berkeley (e.g. 0, 0 or
+#   points in other cities), so they are not plotted or counted by location.
+# Inputs:
+#   lat (numeric vector): latitude in degrees
+#   lon (numeric vector): longitude in degrees, same length as lat
+#   box (numeric, length 4): c(lat_min, lat_max, lon_min, lon_max); the
+#       default is a box around the City of Berkeley with a small margin
+# Output: data frame with columns lat and lon (numeric), with both set to NA
+#   for points outside the box or with either value missing.
+clean_coordinates <- function(lat, lon, box = c(37.84, 37.91, -122.33, -122.22)) {
+  lat <- suppressWarnings(as.numeric(lat))
+  lon <- suppressWarnings(as.numeric(lon))
+  ok <- !is.na(lat) & !is.na(lon) &
+    lat >= box[1] & lat <= box[2] & lon >= box[3] & lon <= box[4]
+  data.frame(lat = ifelse(ok, lat, NA_real_), lon = ifelse(ok, lon, NA_real_))
+}
