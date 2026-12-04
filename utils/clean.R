@@ -84,3 +84,29 @@ standardize_street <- function(x) {
                        "MARTIN LUTHER KING JR WAY")
   x
 }
+
+
+# standardize_intersection
+# Purpose: give each intersection a single key, whatever the separator or
+#   street order, so "Ashby Avenue & 7th Street", "7th St and Ashby Ave" and
+#   "ASHBY AVE  &  7TH ST" all become "7TH ST & ASHBY AVE".
+# Inputs:
+#   x (character vector): locations; intersections separated by "&", "/",
+#     " and " or " at "
+# Output: character vector of the same length. Intersections are returned
+#   as their standardized street names sorted alphabetically and joined by
+#   " & ". Strings that are not intersections are returned as
+#   standardize_street(x). NA stays NA.
+standardize_intersection <- function(x) {
+  # Work on the distinct values only: the calls data repeat each address
+  # thousands of times, and the string work is slow per element.
+  ux <- unique(x)
+  parts <- str_split(ux, regex("\\s*(&|/|\\bAND\\b|\\bAT\\b)\\s*", ignore_case = TRUE))
+  ids <- rep(seq_along(parts), lengths(parts))
+  streets <- standardize_street(unlist(parts))
+  keys <- vapply(split(streets, factor(ids, levels = seq_along(parts))), function(p) {
+    if (length(p) == 1 && is.na(p)) return(NA_character_)
+    paste(sort(unique(p[p != ""])), collapse = " & ")
+  }, character(1), USE.NAMES = FALSE)
+  keys[match(x, ux)]
+}

@@ -74,3 +74,16 @@ test_that("whole words only are replaced and NA stays NA", {
   # "AV" -> "AVE" must not touch the "AV" inside "AVALON"
   expect_equal(standardize_street(c("Avalon Avenue", NA)), c("AVALON AVE", NA))
 })
+
+# --- standardize_intersection -----------------------------------------------
+
+test_that("street order and separator do not change the intersection key", {
+  x <- c("Ashby Avenue & 7th Street", "7th St and Ashby Ave",
+         "ASHBY AVE  &  7TH ST", "Ashby Ave / Seventh Street")
+  expect_equal(unique(standardize_intersection(x)), "7TH ST & ASHBY AVE")
+})
+
+test_that("non-intersections and NA are handled", {
+  expect_equal(standardize_intersection(c("2100 7th Street", NA)),
+               c("2100 7TH ST", NA))
+})
