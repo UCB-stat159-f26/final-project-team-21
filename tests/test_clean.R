@@ -29,3 +29,29 @@ test_that("missing, empty and unparseable strings give NA", {
   expect_length(x, 3)
   expect_true(all(is.na(x)))
 })
+
+# --- add_time_features ------------------------------------------------------
+
+test_that("time features use the local date, not the UTC date", {
+  # 19:38 on Saturday 1 Jan 2022 in Berkeley is already 2 Jan in UTC
+  df <- data.frame(id = 1)
+  df$t <- parse_bpd_datetime("2022-01-02T03:38:00Z", orders = "Ymd HMSz")
+  out <- add_time_features(df, "t")
+  expect_equal(out$date, as.Date("2022-01-01"))
+  expect_equal(out$year, 2022L)
+  expect_equal(out$month, 1L)
+  expect_equal(out$hour, 19L)
+  expect_equal(as.character(out$weekday), "Sat")
+  expect_true(out$weekend)
+})
+
+test_that("weekday is an ordered factor starting on Monday", {
+  df <- data.frame(id = 1:2)
+  df$t <- parse_bpd_datetime(c("2024-03-04 08:00", "2024-03-10 08:00"),
+                             orders = "Ymd HM", input_tz = "America/Los_Angeles")
+  out <- add_time_features(df, "t")
+  expect_true(is.ordered(out$weekday))
+  expect_equal(levels(out$weekday)[1], "Mon")
+  expect_equal(as.character(out$weekday), c("Mon", "Sun"))
+  expect_equal(out$weekend, c(FALSE, TRUE))
+})

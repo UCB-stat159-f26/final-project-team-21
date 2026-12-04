@@ -31,3 +31,29 @@ parse_bpd_datetime <- function(x, orders, input_tz = "UTC") {
   parsed <- parse_date_time(x, orders = orders, tz = input_tz, quiet = TRUE)
   with_tz(parsed, BERKELEY_TZ)
 }
+
+
+# add_time_features
+# Purpose: add the calendar and clock columns the analyses group by.
+# Inputs:
+#   df  (data frame): table with a date-time column
+#   col (character, length 1): name of a POSIXct column in Berkeley local
+#       time, e.g. the output of parse_bpd_datetime()
+# Output: df with six extra columns:
+#   date    (Date): local calendar date
+#   year    (integer)
+#   month   (integer, 1-12)
+#   hour    (integer, 0-23): local clock hour
+#   weekday (ordered factor, Mon < Tue < ... < Sun)
+#   weekend (logical): TRUE on Saturday and Sunday
+add_time_features <- function(df, col) {
+  t <- with_tz(df[[col]], BERKELEY_TZ)
+  df$date    <- as_date(t)   # as_date keeps the local zone; as.Date() would use UTC
+  df$year    <- as.integer(year(t))
+  df$month   <- as.integer(month(t))
+  df$hour    <- as.integer(hour(t))
+  df$weekday <- wday(t, label = TRUE, abbr = TRUE, week_start = 1,
+                     locale = "C")
+  df$weekend <- df$weekday %in% c("Sat", "Sun")
+  df
+}
