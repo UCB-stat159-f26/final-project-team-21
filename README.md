@@ -4,7 +4,26 @@
 
 ## Motivation and research question
 
-*To be written once the team settles on the research question.*
+The Berkeley Police Department's 2024 Annual Report says its High Intensity
+Traffic enforcement targets high-collision locations, but the report does not
+test that claim against the city's own data. Enforcement also competes
+with other police work: an officer answering a call is not making a traffic
+stop. We use BPD's open data to check whether enforcement lines up with
+crash risk and with police workload.
+
+**Research question:** *Is Berkeley's traffic enforcement aligned with crash
+risk and police workload in where, when and what it targets, and where are
+the gaps?*
+
+| Sub-question | Lead | Datasets |
+|---|---|---|
+| **Where:** do stops happen at the locations where collisions happen? | Lance Li | stops, collisions |
+| **When:** does the hour × weekday pattern of stops match that of collisions? | Joshua Sundjojo | stops, collisions |
+| **What:** do stops for a violation happen at the hours when crashes with the matching cause happen, and when do severe crashes occur? | Jiwoo Lee | stops, collisions |
+| **Workload:** when does call volume peak, and do officer-initiated stops drop when calls are high? | Justin Kang | calls, stops |
+
+All analyses cover January 2021 – April 2026, the period the three
+datasets share.
 
 ## Data
 
