@@ -67,3 +67,24 @@ test_that("the curve starts at 0, ends at 1 and sorts busiest first", {
   expect_equal(cc$share_locations, c(0, 0.25, 0.5, 0.75, 1))
   expect_equal(cc$share_events, c(0, 0.6, 0.9, 1, 1))
 })
+
+# --- enforcement_ratio --------------------------------------------------------
+
+test_that("proportional stops give a ratio of 1 everywhere", {
+  expect_equal(enforcement_ratio(c(20, 40, 40), c(1, 2, 2)), c(1, 1, 1))
+})
+
+test_that("under- and over-enforced locations fall below and above 1", {
+  r <- enforcement_ratio(stops = c(10, 90), collisions = c(50, 50))
+  expect_equal(r, c(0.2, 1.8))
+})
+
+test_that("locations without collisions get NA", {
+  r <- enforcement_ratio(stops = c(5, 5), collisions = c(0, 4))
+  expect_true(is.na(r[1]))
+  expect_equal(r[2], 0.5 / 1)
+})
+
+test_that("mismatched lengths are rejected", {
+  expect_error(enforcement_ratio(c(1, 2), c(1, 2, 3)))
+})

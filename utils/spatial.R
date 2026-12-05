@@ -68,3 +68,25 @@ concentration_curve <- function(counts) {
   data.frame(share_locations = c(0, seq_along(sorted) / length(sorted)),
              share_events    = c(0, cumsum(sorted) / sum(sorted)))
 }
+
+
+# enforcement_ratio
+# Purpose: compare each location's share of stops with its share of
+#   collisions. A ratio of 1 means the location gets stops in proportion to
+#   its collisions; below 1 means fewer stops than its collisions would
+#   suggest (a possible enforcement gap); above 1 means more.
+# Inputs:
+#   stops      (numeric vector): stop count per location; no NA
+#   collisions (numeric vector): collision count per location, same length
+#              and order as stops; no NA
+# Output: numeric vector of the same length:
+#   (stops / sum(stops)) / (collisions / sum(collisions)).
+#   NA for locations with no collisions (the ratio is undefined there).
+enforcement_ratio <- function(stops, collisions) {
+  stopifnot(length(stops) == length(collisions),
+            !anyNA(stops), !anyNA(collisions),
+            sum(stops) > 0, sum(collisions) > 0)
+  stop_share <- stops / sum(stops)
+  collision_share <- collisions / sum(collisions)
+  ifelse(collisions == 0, NA_real_, stop_share / collision_share)
+}
