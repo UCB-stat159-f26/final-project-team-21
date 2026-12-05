@@ -4,7 +4,47 @@
 
 ## Motivation and research question
 
-*To be written once the team settles on the research question.*
+The Berkeley Police Department's 2024 Annual Report says its High Intensity
+Traffic enforcement targets high-collision locations, but the report does not
+test that claim against the city's own data. Enforcement also competes
+with other police work: an officer answering a call is not making a traffic
+stop. We use BPD's open data to check whether enforcement lines up with
+crash risk and with police workload.
+
+**Research question:** *Is Berkeley's traffic enforcement aligned with crash
+risk and police workload in where, when and what it targets, and where are
+the gaps?*
+
+| Sub-question | Lead | Datasets |
+|---|---|---|
+| **Where:** do stops happen at the locations where collisions happen? | Lance Li | stops, collisions |
+| **When:** does the hour × weekday pattern of stops match that of collisions? | Joshua Sundjojo | stops, collisions |
+| **What:** do stops for a violation happen at the hours when crashes with the matching cause happen, and when do severe crashes occur? | Jiwoo Lee | stops, collisions |
+| **Workload:** when does call volume peak, and do officer-initiated stops drop when calls are high? | Justin Kang | calls, stops |
+
+All analyses cover January 2021 – April 2026, the period the three
+datasets share.
+
+## Analysis
+
+The notebooks in `notebooks/` run in order; each reads the files the
+previous ones saved.
+
+| Notebook | What it does |
+|---|---|
+| `01_clean.ipynb` (Lance) | Combines the two stop files into one row per stop, converts all timestamps to Berkeley local time and checks them, standardizes locations, violation codes and injury severity, restricts all data to Jan 2021 – Apr 2026 and writes `data/processed/` |
+| `02_eda.ipynb` (Lance) | Overview of the cleaned data: completeness, monthly counts, hour and weekday profiles, map of stops and collisions |
+| `03_where` (Lance) | Counts stops and collisions per location, measures how concentrated each is, ranks locations and lists collision hotspots with few stops |
+| `04_when` (Joshua) | Compares hour × weekday profiles of stops and collisions, with a permutation test of their difference |
+| `05_what` (Jiwoo) | Matches stops and collisions by Vehicle Code section (e.g. unsafe speed) and compares their timing, including severe crashes |
+| `06_workload` (Justin) | Profiles call volume by type and hour, and models hourly officer-initiated stops against hourly call volume |
+| `main.ipynb` | Narrative summary of the results, read from saved outputs |
+
+**Main limits.** There is no traffic-volume data, so stops and collisions
+both partly reflect how busy a place or hour is; alignment does not by
+itself mean enforcement is effective. Calls have only block addresses, so
+location work on calls is coarse. Injury coding changed in 2023, and the
+collision data have no records between midnight and 1 a.m.
 
 ## Data
 
