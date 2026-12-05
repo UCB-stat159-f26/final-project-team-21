@@ -25,6 +25,27 @@ the gaps?*
 All analyses cover January 2021 – April 2026, the period the three
 datasets share.
 
+## Analysis
+
+The notebooks in `notebooks/` run in order; each reads the files the
+previous ones saved.
+
+| Notebook | What it does |
+|---|---|
+| `01_clean.ipynb` (Lance) | Combines the two stop files into one row per stop, converts all timestamps to Berkeley local time and checks them, standardizes locations, violation codes and injury severity, restricts all data to Jan 2021 – Apr 2026 and writes `data/processed/` |
+| `02_eda.ipynb` (Lance) | Overview of the cleaned data: completeness, monthly counts, hour and weekday profiles, map of stops and collisions |
+| `03_where` (Lance) | Counts stops and collisions per location, measures how concentrated each is, ranks locations and lists collision hotspots with few stops |
+| `04_when` (Joshua) | Compares hour × weekday profiles of stops and collisions, with a permutation test of their difference |
+| `05_what` (Jiwoo) | Matches stops and collisions by Vehicle Code section (e.g. unsafe speed) and compares their timing, including severe crashes |
+| `06_workload` (Justin) | Profiles call volume by type and hour, and models hourly officer-initiated stops against hourly call volume |
+| `main.ipynb` | Narrative summary of the results, read from saved outputs |
+
+**Main limits.** There is no traffic-volume data, so stops and collisions
+both partly reflect how busy a place or hour is; alignment does not by
+itself mean enforcement is effective. Calls have only block addresses, so
+location work on calls is coarse. Injury coding changed in 2023, and the
+collision data have no records between midnight and 1 a.m.
+
 ## Data
 
 Three datasets from the
