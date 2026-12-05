@@ -36,3 +36,34 @@ test_that("missing coordinates give a missing cell", {
   expect_true(all(is.na(g$cell)))
   expect_equal(nrow(g), 2)
 })
+
+# --- top_share ----------------------------------------------------------------
+
+test_that("even counts give a top share equal to p", {
+  expect_equal(top_share(rep(5, 10), p = 0.1), 0.1)
+  expect_equal(top_share(rep(5, 10), p = 0.5), 0.5)
+})
+
+test_that("one busy location among many gives a share near 1", {
+  expect_equal(top_share(c(97, 1, 1, 1, 0, 0, 0, 0, 0, 0), p = 0.1), 0.97)
+})
+
+test_that("the number of locations kept is rounded up", {
+  # 10% of 5 locations rounds up to 1 location
+  expect_equal(top_share(c(4, 3, 2, 1, 0), p = 0.1), 0.4)
+})
+
+test_that("invalid input is rejected", {
+  expect_error(top_share(c(1, NA, 3)))
+  expect_error(top_share(c(0, 0, 0)))
+  expect_error(top_share(c(1, 2), p = 0))
+})
+
+# --- concentration_curve ------------------------------------------------------
+
+test_that("the curve starts at 0, ends at 1 and sorts busiest first", {
+  cc <- concentration_curve(c(1, 3, 0, 6))
+  expect_equal(nrow(cc), 5)
+  expect_equal(cc$share_locations, c(0, 0.25, 0.5, 0.75, 1))
+  expect_equal(cc$share_events, c(0, 0.6, 0.9, 1, 1))
+})

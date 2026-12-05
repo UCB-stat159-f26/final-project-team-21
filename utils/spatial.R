@@ -35,3 +35,36 @@ grid_cell <- function(lat, lon, cell_lat = 0.004,
     cell_lon = round((col + 0.5) * cell_lon, 6)
   )
 }
+
+
+# top_share
+# Purpose: measure how concentrated events are across locations: the share
+#   of all events that fall in the busiest p (e.g. 10%) of locations.
+# Inputs:
+#   counts (numeric vector): event count per location, including zeros for
+#          locations with no events; NA not allowed
+#   p      (numeric, length 1, between 0 and 1): fraction of locations to
+#          keep, counted from the busiest; the number kept is ceiling(p * n)
+# Output: numeric, length 1, between 0 and 1. Equal to p when events are
+#   spread evenly and near 1 when a few locations hold nearly all of them.
+top_share <- function(counts, p = 0.1) {
+  stopifnot(!anyNA(counts), all(counts >= 0), p > 0, p <= 1, sum(counts) > 0)
+  k <- ceiling(p * length(counts))
+  sum(sort(counts, decreasing = TRUE)[seq_len(k)]) / sum(counts)
+}
+
+
+# concentration_curve
+# Purpose: compute the points of a concentration (Lorenz-type) curve: the
+#   cumulative share of events against the cumulative share of locations,
+#   with locations sorted from busiest to quietest.
+# Inputs:
+#   counts (numeric vector): event count per location, zeros included; no NA
+# Output: data frame with length(counts) + 1 rows (starting at 0, 0) and
+#   columns share_locations and share_events (numeric, 0 to 1).
+concentration_curve <- function(counts) {
+  stopifnot(!anyNA(counts), all(counts >= 0), sum(counts) > 0)
+  sorted <- sort(counts, decreasing = TRUE)
+  data.frame(share_locations = c(0, seq_along(sorted) / length(sorted)),
+             share_events    = c(0, cumsum(sorted) / sum(sorted)))
+}
