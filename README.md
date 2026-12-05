@@ -34,7 +34,7 @@ previous ones saved.
 |---|---|
 | `01_clean.ipynb` (Lance) | Combines the two stop files into one row per stop, converts all timestamps to Berkeley local time and checks them, standardizes locations, violation codes and injury severity, restricts all data to Jan 2021 – Apr 2026 and writes `data/processed/` |
 | `02_eda.ipynb` (Lance) | Overview of the cleaned data: completeness, monthly counts, hour and weekday profiles, map of stops and collisions |
-| `03_where` (Lance) | Counts stops and collisions per location, measures how concentrated each is, ranks locations and lists collision hotspots with few stops |
+| `03_where.ipynb` (Lance) | Counts enforcement stops and collisions on a grid of about 440 m cells, measures how concentrated each is, rank-correlates them overall and by year, maps each cell's share of stops against its share of collisions and lists collision hotspots with few stops (`data/processed/where_gaps.csv`) |
 | `04_when` (Joshua) | Compares hour × weekday profiles of stops and collisions, with a permutation test of their difference |
 | `05_what` (Jiwoo) | Matches stops and collisions by Vehicle Code section (e.g. unsafe speed) and compares their timing, including severe crashes |
 | `06_workload` (Justin) | Profiles call volume by type and hour, and models hourly officer-initiated stops against hourly call volume |
