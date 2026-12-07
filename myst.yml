@@ -1,0 +1,37 @@
+# Configuration for the project website, built with MyST (https://mystmd.org).
+# The GitHub Action in .github/workflows/deploy.yml builds it and publishes
+# it to GitHub Pages on every push to main. Build it locally with
+#   myst build --html     (output in _build/html, which git ignores)
+# or preview it with
+#   myst start
+version: 1
+project:
+  title: "Berkeley Traffic Enforcement: Where, When and What"
+  description: >-
+    Is Berkeley's traffic enforcement aligned with crash risk and police
+    workload? A Stat 159 final project using Berkeley Police Department
+    open data.
+  authors:
+    - name: Justin Kang
+    - name: Joshua Sundjojo
+    - name: Lance Li
+    - name: Jiwoo Lee
+  github: https://github.com/UCB-stat159-f26/final-project-team-21
+  license:
+    code: BSD-3-Clause
+    content: CC-BY-4.0
+  # Pages of the site, in order. Notebooks are shown with the outputs saved
+  # in them; the site does not re-run them.
+  toc:
+    - file: index.md
+    # Uncomment each of these once the notebook is added to the repo root:
+    # - file: main.ipynb
+    # - file: contributions.ipynb
+    - title: Analysis notebooks
+      children:
+        # Every notebook in notebooks/, in file-name order, so new
+        # notebooks (04_..., 05_..., 06_...) appear without editing this file.
+        - pattern: notebooks/*.ipynb
+    - file: data/README.md
+site:
+  template: book-theme
