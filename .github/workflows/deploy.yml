@@ -1,0 +1,57 @@
+# Builds the MyST website (myst.yml, index.md and the notebooks) and
+# publishes it to GitHub Pages on every push to main.
+#
+# This needs GitHub Pages to be set to "GitHub Actions" as its source:
+# repository Settings -> Pages -> Build and deployment -> Source.
+# The site is then served at
+# https://ucb-stat159-f26.github.io/final-project-team-21/
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  # Allows a manual run from the Actions tab.
+  workflow_dispatch:
+
+env:
+  # The site lives in a subpath of the github.io domain, so MyST needs to
+  # know that prefix to write correct links to its CSS and JavaScript.
+  BASE_URL: /${{ github.event.repository.name }}
+
+# Permissions the job needs to publish to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let one deployment finish before the next starts.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - name: Install MyST
+        run: npm install -g mystmd
+      # The notebooks are not executed here: they are committed with their
+      # outputs, and running them would need the whole conda environment.
+      - name: Build the site
+        run: myst build --html
+      - name: Upload the built site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_build/html
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
