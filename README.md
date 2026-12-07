@@ -1,5 +1,7 @@
 # Stat 159 Final Project – Team 21: Berkeley Police Department Data
 
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-team-21/HEAD?urlpath=lab)
+
 **Team:** Justin Kang, Joshua Sundjojo, Lance Li, Jiwoo Lee
 
 ## Motivation and research question
@@ -92,6 +94,16 @@ contains.
 ```bash
 make all     # runs notebooks/*.ipynb in order, then main.ipynb
 ```
+
+## Running it on Binder
+
+Click the Binder badge above to open this repository in JupyterLab in your
+browser, with R, the IR kernel and every package already installed from
+`environment.yml`. The data are in the repository, so `make data` is not
+needed. Open a notebook in `notebooks/` and choose *Run → Run All Cells*;
+the notebooks read and write paths relative to their own folder, so they
+run as they are. The first build after a new commit takes several minutes
+while Binder builds the image; later visits start in seconds.
 
 ## Testing
 
