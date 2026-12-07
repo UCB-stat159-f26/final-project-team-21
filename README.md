@@ -65,8 +65,11 @@ download dates are in [`data/README.md`](data/README.md).
 ├── data/raw/           # data as downloaded
 ├── data/processed/     # cleaned / intermediate tables
 ├── figures/            # saved figures
-├── environment.yml     # conda environment
-└── Makefile            # env, data, all, test
+├── environment.yml     # conda environment (also used by Binder)
+├── Makefile            # env, data, all, test
+├── index.md            # website landing page
+├── myst.yml            # website configuration (title, authors, contents)
+└── .github/workflows/deploy.yml   # builds and publishes the website
 ```
 
 ## Installation
@@ -94,6 +97,17 @@ contains.
 ```bash
 make all     # runs notebooks/*.ipynb in order, then main.ipynb
 ```
+
+## Website
+
+The analysis is also published as a website, built from `index.md`,
+`myst.yml` and the notebooks with [MyST](https://mystmd.org) and deployed to
+GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`:
+
+<https://ucb-stat159-f26.github.io/final-project-team-21/>
+
+Build it locally with `myst build --html` (output in `_build/html`, which
+git ignores) or preview it with `myst start`, after `npm install -g mystmd`.
 
 ## Running it on Binder
 
