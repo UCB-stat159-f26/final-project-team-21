@@ -1,5 +1,7 @@
 # Stat 159 Final Project – Team 21: Berkeley Police Department Data
 
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-team-21/HEAD?urlpath=lab)
+
 **Team:** Justin Kang, Joshua Sundjojo, Lance Li, Jiwoo Lee
 
 ## Motivation and research question
@@ -63,8 +65,11 @@ download dates are in [`data/README.md`](data/README.md).
 ├── data/raw/           # data as downloaded
 ├── data/processed/     # cleaned / intermediate tables
 ├── figures/            # saved figures
-├── environment.yml     # conda environment
-└── Makefile            # env, data, all, test
+├── environment.yml     # conda environment (also used by Binder)
+├── Makefile            # env, data, all, test
+├── index.md            # website landing page
+├── myst.yml            # website configuration (title, authors, contents)
+└── .github/workflows/deploy.yml   # builds and publishes the website
 ```
 
 ## Installation
@@ -92,6 +97,27 @@ contains.
 ```bash
 make all     # runs notebooks/*.ipynb in order, then main.ipynb
 ```
+
+## Website
+
+The analysis is also published as a website, built from `index.md`,
+`myst.yml` and the notebooks with [MyST](https://mystmd.org) and deployed to
+GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`:
+
+<https://ucb-stat159-f26.github.io/final-project-team-21/>
+
+Build it locally with `myst build --html` (output in `_build/html`, which
+git ignores) or preview it with `myst start`, after `npm install -g mystmd`.
+
+## Running it on Binder
+
+Click the Binder badge above to open this repository in JupyterLab in your
+browser, with R, the IR kernel and every package already installed from
+`environment.yml`. The data are in the repository, so `make data` is not
+needed. Open a notebook in `notebooks/` and choose *Run → Run All Cells*;
+the notebooks read and write paths relative to their own folder, so they
+run as they are. The first build after a new commit takes several minutes
+while Binder builds the image; later visits start in seconds.
 
 ## Testing
 
