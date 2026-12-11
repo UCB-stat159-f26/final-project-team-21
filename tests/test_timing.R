@@ -105,3 +105,21 @@ test_that("identical data give TVD 0 and p-value 1", {
   expect_equal(res$observed, 0)
   expect_equal(res$p_value, 1)
 })
+
+
+test_that("completely different timing gives the smallest possible p-value", {
+  a <- data.frame(hour = rep(8, 40), weekday = rep("Mon", 40))
+  b <- data.frame(hour = rep(20, 40), weekday = rep("Sat", 40))
+  set.seed(3)
+  res <- perm_test_tvd(a, b, B = 200)
+  expect_equal(res$observed, 1)
+  expect_equal(res$p_value, 1 / 201)
+})
+
+test_that("the same seed gives the same result", {
+  a <- data.frame(hour = c(8, 9, 17, 22, 23), weekday = c("Mon", "Tue", "Fri", "Sat", "Sun"))
+  b <- data.frame(hour = c(8, 17, 17, 18), weekday = c("Mon", "Fri", "Fri", "Thu"))
+  set.seed(159); r1 <- perm_test_tvd(a, b, B = 100)
+  set.seed(159); r2 <- perm_test_tvd(a, b, B = 100)
+  expect_identical(r1, r2)
+})
