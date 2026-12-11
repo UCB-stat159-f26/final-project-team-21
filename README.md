@@ -39,7 +39,7 @@ previous ones saved.
 | `03_where.ipynb` (Lance) | Counts enforcement stops and collisions on a grid of about 440 m cells, measures how concentrated each is, rank-correlates them overall and by year, maps each cell's share of stops against its share of collisions and lists collision hotspots with few stops (`data/processed/where_gaps.csv`) |
 | `04_when` (Joshua) | Compares hour × weekday profiles of stops and collisions, with a permutation test of their difference |
 | `05_what` (Jiwoo) | Matches stops and collisions by Vehicle Code section (e.g. unsafe speed) and compares their timing, including severe crashes |
-| `06_workload` (Justin) | Profiles call volume by type and hour, and models hourly officer-initiated stops against hourly call volume |
+| `06_workload.ipynb` (Justin) | Counts public calls for service (leaving out officer-initiated records, which include the stops themselves), enforcement stops and collisions in every hour, compares their daily rhythm, and models hourly stops against calls within the same weekday, hour and month (quasi-Poisson), with checks using urgent calls, the previous hour, days and single years. Asks whether workload explains the afternoon enforcement gap from `04_when` (`data/processed/workload_*.csv`) |
 | `main.ipynb` | Narrative summary of the results, read from saved outputs |
 
 **Main limits.** There is no traffic-volume data, so stops and collisions
