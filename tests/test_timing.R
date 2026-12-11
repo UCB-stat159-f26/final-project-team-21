@@ -20,3 +20,20 @@ test_that("events are counted in the right cell and shares sum to 1", {
   expect_equal(g$share[g$hour == 8 & g$weekday == "Mon"], 2 / 3)
   expect_equal(sum(g$share), 1)
 })
+
+
+test_that("hour 0 is left out by default and the shares use what is kept", {
+  df <- data.frame(hour = c(0, 0, 9), weekday = c("Sun", "Sun", "Sun"))
+  g <- time_grid_shares(df)
+  expect_false(0 %in% g$hour)
+  expect_equal(g$share[g$hour == 9 & g$weekday == "Sun"], 1)
+  expect_equal(nrow(time_grid_shares(df, hours = 0:23)), 24 * 7)
+})
+
+test_that("two datasets give grids in the same order", {
+  a <- time_grid_shares(data.frame(hour = 3, weekday = "Tue"))
+  b <- time_grid_shares(data.frame(hour = c(22, 5), weekday = c("Sat", "Wed")))
+  expect_equal(a$hour, b$hour)
+  expect_equal(a$weekday, b$weekday)
+  expect_equal(levels(a$weekday), c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
+})
