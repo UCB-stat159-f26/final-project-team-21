@@ -88,3 +88,40 @@ time_cell_index <- function(df, hours = 1:23) {
   hour <- match(df$hour, hours)
   as.integer((day - 1) * length(hours) + hour)
 }
+
+
+
+# perm_test_tvd
+# Purpose: test whether two sets of events (e.g. stops and collisions) have
+#   different timing. Under the null hypothesis both come from the same
+#   hour x weekday distribution, so the labels "stop" and "collision" are
+#   interchangeable: shuffling them and recomputing the TVD many times shows
+#   how large the TVD gets by chance alone, given these sample sizes.
+# Inputs:
+#   a, b  (data frames): one row per event, with columns hour and weekday
+#   B     (integer, length 1): number of shuffles; default 1000
+#   hours (integer vector): hours to keep, as in time_grid_shares()
+# Output: list with
+#   observed (numeric): TVD between a and b, as tvd() of their grid shares
+#   null     (numeric vector, length B): TVD of each shuffled split
+#   p_value  (numeric): (1 + number of shuffles with TVD >= observed) / (B + 1)
+# Uses random numbers: call set.seed() first for reproducible results.
+perm_test_tvd <- function(a, b, B = 1000, hours = 1:23) {
+  cells_a <- time_cell_index(a, hours)
+  cells_b <- time_cell_index(b, hours)
+  cells_a <- cells_a[!is.na(cells_a)]
+  cells_b <- cells_b[!is.na(cells_b)]
+  stopifnot(length(cells_a) > 0, length(cells_b) > 0, B >= 1)
+
+  n_cells <- 7 * length(hours)
+  shares <- function(cells) tabulate(cells, nbins = n_cells) / length(cells)
+  observed <- tvd(shares(cells_a), shares(cells_b))
+
+  pooled <- c(cells_a, cells_b)
+  null <- replicate(B, {
+    in_a <- sample(length(pooled), length(cells_a))
+    tvd(shares(pooled[in_a]), shares(pooled[-in_a]))
+  })
+  list(observed = observed, null = null,
+       p_value = (1 + sum(null >= observed)) / (B + 1))
+}
