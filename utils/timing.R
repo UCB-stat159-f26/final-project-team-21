@@ -47,3 +47,21 @@ time_grid_shares <- function(df, hours = 1:23) {
   out$share <- out$n / sum(out$n)
   out
 }
+
+
+# tvd
+# Purpose: measure how different two distributions over the same cells are,
+#   with the total variation distance: the share of one distribution that
+#   would have to move to other cells to make it identical to the other.
+# Inputs:
+#   p (numeric vector): share of events in each cell; no NA, all >= 0,
+#     summing to 1 (e.g. the share column of time_grid_shares())
+#   q (numeric vector): shares for the same cells, in the same order
+# Output: numeric, length 1, between 0 (identical distributions) and 1 (no
+#   cell has events in both): sum(abs(p - q)) / 2.
+tvd <- function(p, q) {
+  stopifnot(length(p) == length(q), !anyNA(p), !anyNA(q),
+            all(p >= 0), all(q >= 0),
+            isTRUE(all.equal(sum(p), 1)), isTRUE(all.equal(sum(q), 1)))
+  sum(abs(p - q)) / 2
+}
