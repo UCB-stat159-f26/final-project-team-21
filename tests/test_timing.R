@@ -133,3 +133,15 @@ test_that("the default window counts January-April six times, the rest five", {
   expect_equal(nrow(m), 12)
   expect_equal(m$month_name[c(1, 12)], c("Jan", "Dec"))
 })
+
+
+test_that("monthly totals are divided by how often each month occurs", {
+  # 6 events in January (one per year) and 5 in May (one per year) are the
+  # same rate: one per month
+  df <- data.frame(month = c(rep(1, 6), rep(5, 5)))
+  m <- monthly_average(df)
+  expect_equal(m$avg_per_month[c(1, 5)], c(1, 1))
+  expect_equal(m$share[1], m$share[5])
+  expect_equal(sum(m$share), 1)
+  expect_equal(m$n[2], 0L)   # months without events are kept as 0
+})
