@@ -83,3 +83,25 @@ test_that("events outside the kept hours get NA", {
   df <- data.frame(hour = c(0, 5), weekday = c("Fri", "Fri"))
   expect_equal(is.na(time_cell_index(df)), c(TRUE, FALSE))
 })
+
+
+# --- perm_test_tvd ------------------------------------------------------------
+
+test_that("the observed TVD matches tvd() of the two grids", {
+  a <- data.frame(hour = c(8, 8, 17, 22), weekday = c("Mon", "Tue", "Fri", "Sat"))
+  b <- data.frame(hour = c(8, 17, 17), weekday = c("Mon", "Fri", "Fri"))
+  set.seed(1)
+  res <- perm_test_tvd(a, b, B = 50)
+  expect_equal(res$observed,
+               tvd(time_grid_shares(a)$share, time_grid_shares(b)$share))
+  expect_length(res$null, 50)
+  expect_true(res$p_value > 0 && res$p_value <= 1)
+})
+
+test_that("identical data give TVD 0 and p-value 1", {
+  a <- data.frame(hour = c(8, 12, 17), weekday = c("Mon", "Wed", "Fri"))
+  set.seed(2)
+  res <- perm_test_tvd(a, a, B = 100)
+  expect_equal(res$observed, 0)
+  expect_equal(res$p_value, 1)
+})
