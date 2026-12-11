@@ -65,3 +65,26 @@ tvd <- function(p, q) {
             isTRUE(all.equal(sum(p), 1)), isTRUE(all.equal(sum(q), 1)))
   sum(abs(p - q)) / 2
 }
+
+
+# time_cell_index
+# Purpose: give each event the number of its hour x weekday cell, numbered in
+#   the same order as the rows of time_grid_shares() (Monday's hours first,
+#   then Tuesday's, ...). With these numbers, events can be counted per cell
+#   quickly with tabulate(), which the permutation test needs.
+# Inputs:
+#   df    (data frame): one row per event, with columns hour (integer 0-23)
+#         and weekday (character or factor, "Mon" ... "Sun")
+#   hours (integer vector): hours to keep, as in time_grid_shares()
+# Output: integer vector, one value per row of df, between 1 and
+#   7 * length(hours). NA for events whose hour is not in hours or whose
+#   weekday is missing.
+time_cell_index <- function(df, hours = 1:23) {
+  stopifnot(all(c("hour", "weekday") %in% names(df)))
+  day <- match(as.character(df$weekday), WEEKDAYS)
+  if (anyNA(day[!is.na(df$weekday)])) {
+    stop("weekday must be one of: ", paste(WEEKDAYS, collapse = ", "))
+  }
+  hour <- match(df$hour, hours)
+  as.integer((day - 1) * length(hours) + hour)
+}
