@@ -59,3 +59,10 @@ test_that("tvd matches a hand calculation and is symmetric", {
   expect_equal(tvd(p, q), 0.5)
   expect_equal(tvd(p, q), tvd(q, p))
 })
+
+
+test_that("tvd rejects inputs that are not matching distributions", {
+  expect_error(tvd(c(0.5, 0.5), c(1/3, 1/3, 1/3)))   # different lengths
+  expect_error(tvd(c(0.5, 0.6), c(0.5, 0.5)))        # does not sum to 1
+  expect_error(tvd(c(1.5, -0.5), c(0.5, 0.5)))       # negative share
+})
