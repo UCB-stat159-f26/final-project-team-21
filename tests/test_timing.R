@@ -66,3 +66,20 @@ test_that("tvd rejects inputs that are not matching distributions", {
   expect_error(tvd(c(0.5, 0.6), c(0.5, 0.5)))        # does not sum to 1
   expect_error(tvd(c(1.5, -0.5), c(0.5, 0.5)))       # negative share
 })
+
+
+# --- time_cell_index ----------------------------------------------------------
+
+test_that("cell numbers follow the row order of time_grid_shares()", {
+  df <- data.frame(hour = c(1, 23, 1, 9), weekday = c("Mon", "Mon", "Tue", "Sun"))
+  idx <- time_cell_index(df)
+  expect_equal(idx, c(1L, 23L, 24L, 6L * 23L + 9L))
+  g <- time_grid_shares(df)
+  expect_equal(g$hour[idx], df$hour)
+  expect_equal(as.character(g$weekday[idx]), df$weekday)
+})
+
+test_that("events outside the kept hours get NA", {
+  df <- data.frame(hour = c(0, 5), weekday = c("Fri", "Fri"))
+  expect_equal(is.na(time_cell_index(df)), c(TRUE, FALSE))
+})
