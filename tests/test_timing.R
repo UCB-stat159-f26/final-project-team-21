@@ -123,3 +123,13 @@ test_that("the same seed gives the same result", {
   set.seed(159); r2 <- perm_test_tvd(a, b, B = 100)
   expect_identical(r1, r2)
 })
+
+
+# --- monthly_average ----------------------------------------------------------
+
+test_that("the default window counts January-April six times, the rest five", {
+  m <- monthly_average(data.frame(month = 1:12))
+  expect_equal(m$n_months, c(6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5))
+  expect_equal(nrow(m), 12)
+  expect_equal(m$month_name[c(1, 12)], c("Jan", "Dec"))
+})
