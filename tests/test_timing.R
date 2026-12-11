@@ -43,3 +43,19 @@ test_that("a misspelled weekday is an error, not silently dropped", {
   df <- data.frame(hour = 9, weekday = "Monday")
   expect_error(time_grid_shares(df), "weekday must be one of")
 })
+
+
+# --- tvd ----------------------------------------------------------------------
+
+test_that("tvd is 0 for identical distributions and 1 for no overlap", {
+  expect_equal(tvd(c(0.2, 0.3, 0.5), c(0.2, 0.3, 0.5)), 0)
+  expect_equal(tvd(c(1, 0, 0), c(0, 0.4, 0.6)), 1)
+})
+
+test_that("tvd matches a hand calculation and is symmetric", {
+  p <- c(0.5, 0.5, 0)
+  q <- c(0.25, 0.25, 0.5)
+  # |0.25| + |0.25| + |0.5| = 1, halved = 0.5
+  expect_equal(tvd(p, q), 0.5)
+  expect_equal(tvd(p, q), tvd(q, p))
+})
