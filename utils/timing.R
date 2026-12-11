@@ -125,3 +125,38 @@ perm_test_tvd <- function(a, b, B = 1000, hours = 1:23) {
   list(observed = observed, null = null,
        p_value = (1 + sum(null >= observed)) / (B + 1))
 }
+
+
+# monthly_average
+# Purpose: compare how events spread over the calendar year when the study
+#   window does not contain every month equally often. January 2021 - April
+#   2026 contains January to April six times but May to December only five
+#   times, so raw monthly totals would favour January to April. This
+#   function divides each month's total by the number of times that month
+#   occurs in the window.
+# Inputs:
+#   df          (data frame): one row per event, already restricted to the
+#               window, with column month (integer 1-12)
+#   first_month (Date, length 1): first day of the window's first month;
+#               default 2021-01-01
+#   last_month  (Date, length 1): first day of the window's last month;
+#               default 2026-04-01 (the window ends 30 April 2026)
+# Output: data frame with 12 rows (January to December) and columns
+#   month         (integer, 1-12)
+#   month_name    (character): "Jan", "Feb", ...
+#   n             (integer): events in that month, all years together
+#   n_months      (integer): times that month occurs in the window
+#   avg_per_month (numeric): n / n_months
+#   share         (numeric): avg_per_month / sum(avg_per_month); sums to 1
+monthly_average <- function(df, first_month = as.Date("2021-01-01"),
+                            last_month = as.Date("2026-04-01")) {
+  stopifnot("month" %in% names(df), all(df$month %in% 1:12),
+            first_month <= last_month)
+  months_in_window <- as.integer(format(seq(first_month, last_month, by = "month"), "%m"))
+  n_months <- tabulate(months_in_window, nbins = 12)
+  n <- tabulate(df$month, nbins = 12)
+  avg <- ifelse(n_months > 0, n / n_months, NA_real_)
+  data.frame(month = 1:12, month_name = month.abb, n = n,
+             n_months = n_months, avg_per_month = avg,
+             share = avg / sum(avg, na.rm = TRUE))
+}
