@@ -37,3 +37,9 @@ test_that("two datasets give grids in the same order", {
   expect_equal(a$weekday, b$weekday)
   expect_equal(levels(a$weekday), c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
 })
+
+
+test_that("a misspelled weekday is an error, not silently dropped", {
+  df <- data.frame(hour = 9, weekday = "Monday")
+  expect_error(time_grid_shares(df), "weekday must be one of")
+})
