@@ -145,3 +145,11 @@ test_that("monthly totals are divided by how often each month occurs", {
   expect_equal(sum(m$share), 1)
   expect_equal(m$n[2], 0L)   # months without events are kept as 0
 })
+
+
+test_that("monthly_average rejects impossible months and windows", {
+  expect_error(monthly_average(data.frame(month = 13)))
+  expect_error(monthly_average(data.frame(month = 1),
+                               first_month = as.Date("2026-01-01"),
+                               last_month = as.Date("2025-01-01")))
+})
