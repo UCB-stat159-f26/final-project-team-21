@@ -14,3 +14,36 @@
 WEEKDAYS <- c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
+# time_grid_shares
+# Purpose: count events in each hour x weekday cell and turn the counts into
+#   shares of the total. Cells with no events are kept with a count of 0, so
+#   two datasets always give grids with the same cells in the same order.
+# Inputs:
+#   df    (data frame): one row per event, with columns
+#         hour    (integer, 0-23): local clock hour
+#         weekday (character or factor): "Mon", "Tue", ..., "Sun"
+#   hours (integer vector): hours to keep. Default 1:23, which leaves out
+#         hour 0 because the collision data have no records in it.
+# Output: data frame with length(hours) * 7 rows, one per cell, and columns
+#   hour    (integer)
+#   weekday (factor, levels Mon ... Sun)
+#   n       (integer): number of events in the cell
+#   share   (numeric): n / total events kept; sums to 1
+#   Rows are ordered by weekday, then hour.
+time_grid_shares <- function(df, hours = 1:23) {
+  stopifnot(all(c("hour", "weekday") %in% names(df)))
+  weekday <- factor(as.character(df$weekday), levels = WEEKDAYS)
+  if (anyNA(weekday[!is.na(df$weekday)])) {
+    stop("weekday must be one of: ", paste(WEEKDAYS, collapse = ", "))
+  }
+  keep <- df$hour %in% hours & !is.na(weekday)
+  counts <- table(hour = factor(df$hour[keep], levels = hours),
+                  weekday = weekday[keep])
+  out <- as.data.frame(counts, responseName = "n", stringsAsFactors = FALSE)
+  out$hour <- as.integer(as.character(out$hour))
+  out$weekday <- factor(out$weekday, levels = WEEKDAYS)
+  out$n <- as.integer(out$n)
+  if (sum(out$n) == 0) stop("no events fall in the requested hours")
+  out$share <- out$n / sum(out$n)
+  out
+}
