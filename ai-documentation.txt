@@ -1,0 +1,236 @@
+AI DOCUMENTATION
+Stat 159/259, Fall 2026, Final Project, Team 21
+Repository: UCB-stat159-f26/final-project-team-21
+
+This file describes how our group used AI assistants in the project. The
+course asks for this as part of good repository practice. It is not a log of
+every prompt and answer: the conversations were long, so instead we describe
+what the AI was used for in each phase, how we worked with it, how we checked
+its output, and the problems we ran into and how we solved them.
+
+Each team member describes their own use of AI below. Section 1 is Lance
+Li's; sections 2 to 4 are for Joshua, Jiwoo and Justin.
+
+
+===============================================================================
+1. LANCE LI
+===============================================================================
+
+1.1 Tool and setup
+------------------
+I used Claude (Anthropic) throughout the project, in the Claude app and in
+Claude Code. The assistant could read the course instructions, our GitHub
+repository and a project folder of shared notes, and, when I allowed it,
+read and write files in my local clone of the repository.
+
+It drafted and ran code in its own cloud environment (with R, the IR kernel
+and the packages from our environment.yml), so every file I received had
+already been run and tested. I kept control of git: in almost every case the
+assistant wrote the files and the exact git commands, and I reviewed and ran
+them myself, one small commit at a time, then pushed and opened the pull
+requests.
+
+Rules I gave the assistant at the start, which it followed for the whole
+project:
+  - Many small, single-purpose commits spread over the project period, each
+    with an imperative subject line and a body explaining why. No bulk or
+    last-minute commits.
+  - Branch, then pull request, then merge. Stage files by name.
+  - No AI attribution in commits, pull requests or code files. This file is
+    where AI use is documented instead.
+  - Never commit files over 50 MB.
+  - Explain git steps exactly, because I was still learning git.
+
+1.2 What the AI helped with, by phase
+-------------------------------------
+a) Repository setup and data download (PRs #1 and #2)
+   The assistant proposed the folder layout (notebooks/, utils/, tests/,
+   data/, figures/), and drafted the Makefile (env, data, all, test),
+   environment.yml, .gitignore and the LICENSE following the Reproducible
+   Research Standard. It wrote utils/arcgis.R and utils/download_data.R to
+   download the three BPD datasets from the ArcGIS Transparency Hub, with
+   offline tests in tests/test_arcgis.R. It also helped me install
+   Miniforge and set up the bpd-final conda environment on my Mac.
+
+b) Research question and planning
+   I asked the assistant for a research question that the 2024 BPD Annual
+   Report had not already answered, that used at least three datasets, and
+   that split cleanly into four parts. It proposed "Is Berkeley's traffic
+   enforcement aligned with crash risk and police workload in where, when
+   and what it targets, and where are the gaps?", with a where / when /
+   what / workload split and suggested methods for each. The team discussed
+   it and agreed to it, and each member took one part. The assistant also
+   summarised the deliverables from the course page and example projects.
+
+c) Shared data cleaning and EDA (PRs #3, #4, #5; 16 commits)
+   The assistant inspected the raw files first, then drafted utils/clean.R
+   (five documented functions with testthat tests), notebooks/01_clean.ipynb
+   and notebooks/02_eda.ipynb, and the README's motivation and analysis
+   sections. It released them to my folder one commit at a time, with the
+   commit message for each, and I committed and pushed them.
+
+d) My sub-question, 03_where (PR #6; 9 commits)
+   The assistant built utils/spatial.R (grid_cell, top_share,
+   concentration_curve, enforcement_ratio) with tests, and
+   notebooks/03_where.ipynb: counting stops and collisions on ~440 m cells,
+   concentration curves, Spearman rank correlation with a bootstrap
+   interval (seed 159), year-by-year checks, a ratio map, a list of
+   under-enforced collision hotspots and robustness checks. It staged the
+   nine commits as files plus a step-by-step GIT_STEPS file that I ran.
+
+e) Binder and the MyST website (PR #7)
+   The assistant wrote myst.yml, index.md and the GitHub Actions workflow
+   that builds the site and deploys it to GitHub Pages, added the Binder
+   badge, and checked that environment.yml builds and runs every notebook
+   from scratch. It walked me through the GitHub settings (Pages source,
+   re-running the failed deploy) using my screenshots.
+
+f) Team coordination
+   The assistant drafted a group message telling teammates how to add their
+   parts (own branch, notebooks in notebooks/, new packages in
+   environment.yml, run from a fresh kernel), and suggested starter prompts
+   they could give their own AI tools. I edited and sent these myself.
+
+g) Reviewing teammates' work (PR #11)
+   After Joshua, Jiwoo and Justin merged their notebooks, the assistant
+   re-ran every notebook and the test suite in a fresh environment, checked
+   file sizes, the website build and the deploy runs, and reported the
+   problems it found (see 1.4). With my permission it made two small fix
+   commits in my local clone, which I pushed and merged.
+
+h) Main report and contributions (PR #12 and later commits)
+   The assistant drafted main.ipynb, which reads figures and tables from
+   disk and does no computation, and expanded its discussion at my request
+   so it answers each part of the research question. It drafted the
+   contributions section of contributions.ipynb from the commit history.
+   Each member wrote their own reflection; for mine, I wrote the content
+   and the assistant edited it for clarity.
+
+i) This file
+   The assistant drafted this description from our project notes and
+   conversation history; I reviewed and edited it.
+
+1.3 How I checked the AI's work
+-------------------------------
+  - Tests: every function has testthat tests, and `make test` had to pass
+    before each commit (69 tests after 03_where, 162 at the end).
+  - Fresh runs: notebooks were run top to bottom from a fresh kernel, and
+    the whole project was re-run from a clean environment built from
+    environment.yml, with outputs compared against the committed ones (only
+    last-digit floating-point differences).
+  - Data checks inside the notebooks, e.g. converted collision hours matched
+    BPD's own Hour column for every record before we trusted the time zone
+    handling.
+  - I read each notebook and diff before committing, and teammates reviewed
+    pull requests on GitHub.
+  - The AI was sometimes wrong at first, so I asked it to verify claims
+    rather than trust them. For example, its first guess for the Binder
+    "403: Forbidden" error was that the repository was private; it was not,
+    and the real cause was found only after testing (see 1.4).
+
+1.4 Problems we encountered and how we solved them
+--------------------------------------------------
+Data
+  - Time zones. We assumed all timestamps were UTC. The data showed that
+    collisions are UTC, calls carry an offset, and stops are local clock time
+    with no zone. We confirmed this by correlating the hourly stop profile
+    with "Traffic Stop" calls (r = 0.96 read as local time, -0.64 read as
+    UTC) and wrote parse_bpd_datetime() to handle each format.
+  - Wrong local dates. Base R's as.Date() uses the UTC date, which moved
+    evening events to the next day; we used lubridate's as_date() instead.
+    write_csv() also converted times back to UTC, so local times are written
+    as text.
+  - Date window. The calls file starts in January 2021 (not 2019 as we
+    thought) and stops end in May 2026, so all analyses use January 2021 to
+    April 2026, 64 whole months.
+  - Two stop files with different layouts. The 2024+ file has different
+    column names and an empty TrafficViolation column, so columns were
+    mapped and the violation taken from the first citation or warning.
+  - One row per person, not per stop. Rows were collapsed by LEA_RecordID
+    after checking that stop-level fields agree for everyone in a stop.
+  - Missing midnight hour. No collision is recorded between midnight and
+    1 a.m. We documented this and left that hour out of timing comparisons.
+  - Injury coding changed in 2023, so "severe" is only used from 2023 on.
+  - Inconsistent street names ("7th Street", "7TH ST", "Seventh St") were
+    unified with standardize_street() and standardize_intersection().
+  - A floating-point edge case put points on a cell boundary into the wrong
+    grid cell; the cell index is rounded before flooring, with a test.
+  - Stops and collisions cannot be matched by address, so we compared them
+    on a common grid, and checked that conclusions hold with other cell
+    sizes.
+
+Environment and tools
+  - conda was not installed; we installed Miniforge. Tests that build zip
+    files needed an explicit zip path in conda's R.
+  - The AI's connection to my Mac could not run R or reach GitHub. It ran R
+    in its own cloud environment and copied finished files into my folder,
+    staged in a .stages/ folder excluded from git. When it needed to bring
+    my local main up to date, it transferred the new commits as a git
+    bundle, and I did the pushing.
+  - r-scales was used directly but only installed as a dependency of
+    ggplot2, so we declared it in environment.yml for Binder.
+  - The AI's environment could not reach the MyST theme server or
+    mybinder.org, so it could check the site's content but not the final
+    HTML build. We confirmed the build with the first GitHub Actions run.
+
+Git and GitHub
+  - Learning git: getting out of the `git log` pager (press q), unstaging
+    a file (`git restore --staged --worktree`), deleting merged branches
+    and `git fetch --prune`.
+  - My editor (Positron) marked notebooks as unsaved after the AI updated
+    them on disk; saving would have overwritten the new version, so the
+    rule was to close the tab without saving before committing.
+  - The first website deploy failed because GitHub Pages was not set to
+    "GitHub Actions"; changing the setting and re-running the job fixed it.
+  - The Binder badge returned "403: Forbidden". The repository was public,
+    and even mybinder.org's home page gave 403 from my network, so the block
+    was on my network, not our repository. Launching through a member
+    server of the Binder federation
+    (https://2i2c.mybinder.org/v2/gh/UCB-stat159-f26/final-project-team-21/HEAD?urlpath=lab)
+    built the environment and opened JupyterLab with the R kernel. We kept
+    the standard badge for other users.
+
+Integrating teammates' work
+  - After the last merges, `make test` failed because tests/test_what.R
+    still loaded a renamed file; the path was fixed (all 162 tests pass).
+  - notebooks/05_what.ipynb is written in Python, but environment.yml had
+    no pandas or matplotlib, so `make all` and Binder stopped there. We
+    added both packages, and the notebook then reproduced its saved results
+    exactly.
+
+1.5 Reflection on using AI
+--------------------------
+The AI did much of the routine coding and saved a lot of time, especially
+on data cleaning, tests and website setup. The decisions were still ours:
+the team chose the research question and split, I decided the analysis
+window, what to commit and when, and I reviewed every change before it went
+into the repository. Working this way, with small commits and the AI
+explaining each step, taught me git, GitHub, testing and reproducible
+project structure, rather than only producing files. The main lesson is
+that AI output has to be verified: several of our early assumptions (time
+zones, date ranges, the Binder error) turned out to be wrong and were only
+caught by checking the data and testing.
+
+
+===============================================================================
+2. JOSHUA SUNDJOJO
+===============================================================================
+
+(To be written by Joshua: which AI tools were used, for what, and how the
+output was checked.)
+
+
+===============================================================================
+3. JIWOO LEE
+===============================================================================
+
+(To be written by Jiwoo: which AI tools were used, for what, and how the
+output was checked.)
+
+
+===============================================================================
+4. JUSTIN KANG
+===============================================================================
+
+(To be written by Justin: which AI tools were used, for what, and how the
+output was checked.)
