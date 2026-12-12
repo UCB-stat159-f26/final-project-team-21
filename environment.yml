@@ -21,6 +21,9 @@ dependencies:
   - r-testthat
   # ---- Running notebooks ----
   - python=3.12
+  # pandas and matplotlib are needed by notebooks/05_what.ipynb (Python kernel)
+  - pandas
+  - matplotlib
   - jupyterlab
   - nbconvert
   - nbclient
