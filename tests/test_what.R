@@ -94,3 +94,16 @@ test_that("hours containing only unknown severity have no percentage", {
   expect_equal(result$crashes_with_known_severity, 0L)
   expect_true(is.na(result$severe_percent))
 })
+
+# --- comparison ------------------------------------------------------
+test_that("counts, shares, and timing gaps agree on a hand-worked example", {
+  codes <- c("A", "B")
+  stops <- data.frame(vc_section = c("A", "A", "B"), hour = c(8, 0, 8))
+  crashes <- data.frame(vc_section = c("A", "A"), hour = c(8, 9))
+
+  stop_shares <- what_hourly_shares(what_hourly_counts(stops, codes))
+  crash_shares <- what_hourly_shares(what_hourly_counts(crashes, codes))
+
+  # The default excludes midnight. A has a 50-point gap and B has no crash profile.
+  expect_equal(what_timing_gap(stop_shares, crash_shares), c(A = 50, B = NA_real_))
+})
