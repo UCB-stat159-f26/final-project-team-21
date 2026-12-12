@@ -59,6 +59,8 @@ download dates are in [`data/README.md`](data/README.md).
 
 ```
 .
+├── main.ipynb          # main report: summarises the results (no analysis)
+├── contributions.ipynb # author contributions and reflections
 ├── notebooks/          # analysis notebooks (01_..., 02_..., run in order)
 ├── utils/              # shared R functions, documented with comments
 ├── tests/              # testthat tests for the functions in utils/

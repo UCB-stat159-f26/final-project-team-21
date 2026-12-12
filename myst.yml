@@ -24,14 +24,13 @@ project:
   # in them; the site does not re-run them.
   toc:
     - file: index.md
-    # Uncomment each of these once the notebook is added to the repo root:
-    # - file: main.ipynb
-    # - file: contributions.ipynb
+    - file: main.ipynb
     - title: Analysis notebooks
       children:
         # Every notebook in notebooks/, in file-name order, so new
         # notebooks (04_..., 05_..., 06_...) appear without editing this file.
         - pattern: notebooks/*.ipynb
     - file: data/README.md
+    - file: contributions.ipynb
 site:
   template: book-theme

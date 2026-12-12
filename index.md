@@ -30,6 +30,8 @@ share.
 
 ## How this site is organized
 
+- **[Main report](main.ipynb)** summarises the results of all four
+  sub-questions and discusses what they mean. Start here.
 - **Analysis notebooks** (left sidebar) run in order. Each reads the files
   the previous ones saved:
   [01 Clean](notebooks/01_clean.ipynb) prepares the data,
@@ -38,6 +40,8 @@ share.
   [03 Where](notebooks/03_where.ipynb).
 - **Data sources** describes the three BPD datasets and when they were
   downloaded.
+- **[Contributions](contributions.ipynb)** describes what each team member
+  did and their reflections.
 
 ## Run it yourself
 
