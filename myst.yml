@@ -34,3 +34,9 @@ project:
     - file: contributions.ipynb
 site:
   template: book-theme
+  options:
+    # Traffic-light logo in the top-left corner and the browser tab icon
+    logo: images/logo.svg
+    logo_alt: Traffic light
+    logo_text: Berkeley Traffic Enforcement
+    favicon: images/favicon.png
