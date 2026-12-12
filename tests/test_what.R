@@ -61,3 +61,36 @@ test_that("timing gaps reject mismatched hours and are symmetric", {
   expect_error(what_timing_gap(stops, crashes[, 2:1, drop = FALSE]))
   expect_equal(what_timing_gap(stops, crashes), what_timing_gap(crashes, stops))
 })
+
+# --- what_severity_by_hour ---------------------------------------------------
+test_that("severity uses only known records in included hours and years", {
+  records <- data.frame(
+    year = c(2022, 2023, 2024, 2024, 2024, 2024, NA),
+    hour = c(8, 8, 8, 8, 0, 9, 8),
+    severe = c(TRUE, TRUE, FALSE, NA, TRUE, FALSE, TRUE)
+  )
+  result <- what_severity_by_hour(records, hours = 8:10)
+  expect_equal(result$hour, 8:10)
+  expect_equal(result$severe_crashes, c(1L, 0L, 0L))
+  expect_equal(result$crashes_with_known_severity, c(2L, 1L, 0L))
+  expect_equal(result$severe_percent, c(50, 0, NA_real_))
+})
+
+test_that("severity respects a custom first year and hour order", {
+  records <- data.frame(
+    year = c(2023L, 2024L, 2024L), hour = c(8L, 8L, 9L),
+    severe = c(TRUE, FALSE, TRUE)
+  )
+  result <- what_severity_by_hour(records, hours = c(9L, 8L), first_year = 2024L)
+  expect_equal(result$hour, c(9L, 8L))
+  expect_equal(result$crashes_with_known_severity, c(1L, 1L))
+  expect_equal(result$severe_percent, c(100, 0))
+})
+
+test_that("hours containing only unknown severity have no percentage", {
+  records <- data.frame(year = 2024L, hour = 8L, severe = NA)
+  result <- what_severity_by_hour(records, hours = 8L)
+  expect_equal(result$severe_crashes, 0L)
+  expect_equal(result$crashes_with_known_severity, 0L)
+  expect_true(is.na(result$severe_percent))
+})
