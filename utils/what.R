@@ -1,19 +1,3 @@
-# ---
-# jupyter:
-#   jupytext:
-#     formats: R:percent
-#     text_representation:
-#       extension: .R
-#       format_name: percent
-#       format_version: '1.3'
-#       jupytext_version: 1.19.5
-#   kernelspec:
-#     display_name: R
-#     language: R
-#     name: ir
-# ---
-
-# %%
 # Helpers for comparing stop and collision timing by Vehicle Code section.
 
 # what_hourly_counts
@@ -31,4 +15,15 @@ what_hourly_counts <- function(records, sections, hours = 1:23) {
   )
   matrix(as.integer(counts), nrow = length(sections), ncol = length(hours),
          dimnames = list(sections, as.character(hours)))
+}
+
+# what_hourly_shares
+# Purpose: Normalize counts separately for each Vehicle Code section.
+# Input: counts (nonnegative numeric matrix with one section per row).
+# Output: Numeric matrix with the same dimensions. Empty rows are NA
+#   because no hourly distribution can be estimated for those sections.
+what_hourly_shares <- function(counts) {
+  totals <- rowSums(counts)
+  totals[totals == 0] <- NA_real_
+  sweep(counts, 1, totals, "/")
 }
