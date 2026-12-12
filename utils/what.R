@@ -40,3 +40,23 @@ what_timing_gap <- function(stop_share, crash_share) {
             identical(dimnames(stop_share), dimnames(crash_share)))
   50 * rowSums(abs(stop_share - crash_share))
 }
+
+# what_severity_by_hour
+# Purpose: Count and summarize fatal or serious-injury collisions by hour.
+# Inputs: collisions (data frame with integer year, integer hour, and logical
+#   severe), hours (integer vector of local hours), first_year (integer).
+# Output: Data frame with one row per requested hour and columns hour,
+#   severe_crashes, crashes_with_known_severity, and severe_percent.
+#   Unknown severity is excluded. Percentages with no known records are NA.
+what_severity_by_hour <- function(collisions, hours = 1:23, first_year = 2023L) {
+  stopifnot(all(c("year", "hour", "severe") %in% names(collisions)))
+  keep <- which(collisions$year >= first_year &
+                  collisions$hour %in% hours & !is.na(collisions$severe))
+  hour_index <- match(collisions$hour[keep], hours)
+  known <- tabulate(hour_index, nbins = length(hours))
+  severe <- tabulate(hour_index[collisions$severe[keep]], nbins = length(hours))
+  denominator <- replace(known, known == 0, NA_integer_)
+  data.frame(hour = hours, severe_crashes = severe,
+             crashes_with_known_severity = known,
+             severe_percent = 100 * severe / denominator)
+}
