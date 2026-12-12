@@ -25,3 +25,19 @@ test_that("an empty dataset still yields the requested grid", {
   expect_equal(dim(counts), c(2L, 2L))
   expect_equal(sum(counts), 0)
 })
+
+# --- what_hourly_shares ------------------------------------------------------
+test_that("shares use each section's own total and preserve empty rows", {
+  counts <- rbind(A = c(2, 2), B = c(3, 1), C = c(0, 0))
+  shares <- what_hourly_shares(counts)
+  expect_equal(unname(shares["A", ]), c(0.5, 0.5))
+  expect_equal(unname(shares["B", ]), c(0.75, 0.25))
+  expect_true(all(is.na(shares["C", ])))
+})
+
+test_that("nonempty shares sum to one and zero counts stay zero", {
+  counts <- rbind(A = c(0, 4, 0), B = c(1, 0, 2))
+  shares <- what_hourly_shares(counts)
+  expect_equal(rowSums(shares), c(A = 1, B = 1))
+  expect_equal(unname(shares["A", ]), c(0, 1, 0))
+})
