@@ -1,5 +1,5 @@
-# Tests for utils/vehicle_code_timing.R.
-source(file.path("..", "utils", "vehicle_code_timing.R"))
+# Tests for utils/what.R.
+source(file.path("..", "utils", "what.R"))
 
 # --- what_hourly_counts ------------------------------------------------------
 test_that("counts retain empty cells and omit events outside the grid", {
