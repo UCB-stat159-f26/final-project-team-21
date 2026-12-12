@@ -41,3 +41,16 @@ test_that("nonempty shares sum to one and zero counts stay zero", {
   expect_equal(rowSums(shares), c(A = 1, B = 1))
   expect_equal(unname(shares["A", ]), c(0, 1, 0))
 })
+
+# --- what_timing_gap ---------------------------------------------------------
+test_that("timing gaps range from zero to 100 for valid profiles", {
+  stops <- rbind(A = c(0.5, 0.5), B = c(1, 0), C = c(0.75, 0.25))
+  crashes <- rbind(A = c(0.5, 0.5), B = c(0, 1), C = c(0.5, 0.5))
+  expect_equal(what_timing_gap(stops, crashes), c(A = 0, B = 100, C = 25))
+})
+
+test_that("timing gaps reject sections in a different order", {
+  stops <- rbind(A = c(1, 0), B = c(0, 1))
+  crashes <- stops[2:1, ]
+  expect_error(what_timing_gap(stops, crashes))
+})
