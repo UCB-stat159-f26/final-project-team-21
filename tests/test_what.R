@@ -54,3 +54,10 @@ test_that("timing gaps reject sections in a different order", {
   crashes <- stops[2:1, ]
   expect_error(what_timing_gap(stops, crashes))
 })
+
+test_that("timing gaps reject mismatched hours and are symmetric", {
+  stops <- rbind(A = c("8" = 1, "9" = 0))
+  crashes <- rbind(A = c("8" = 0.5, "9" = 0.5))
+  expect_error(what_timing_gap(stops, crashes[, 2:1, drop = FALSE]))
+  expect_equal(what_timing_gap(stops, crashes), what_timing_gap(crashes, stops))
+})
