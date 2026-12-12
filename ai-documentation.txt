@@ -224,9 +224,67 @@ output was checked.)
 3. JIWOO LEE
 ===============================================================================
 
-(To be written by Jiwoo: which AI tools were used, for what, and how the
-output was checked.)
+ChatGPT was the only AI tool I used for my part of the project. It helped
+me move faster by drafting code, explaining the analysis, and breaking
+the work into smaller steps. Here is how I used it at each stage.
 
+1. Planning the notebook
+I gave ChatGPT the project the course instruction, which 
+it helped me organize my notebook around four steps: selecting records,
+comparing hourly patterns, analyzing severe collisions, and checking
+whether the results changed under a different stop definition. I used one of 
+my teammates' notebook as a guide for the layout of my Python notebook.
+
+2. Selecting the records and Vehicle Code sections
+AI helped draft and simplify the Python filters for officer-initiated
+vehicle and bicycle stops. It explained how a Vehicle Code section lets
+me compare stops for a violation with collisions where that violation
+was recorded as the primary contributing factor. It also helped me
+explain why I excluded midnight to 1 a.m. from both datasets and how the
+notebook selects six codes after requiring at least 30 stops and 30
+collisions per code.
+
+3. Comparing hourly stop and collision patterns
+AI helped draft the pandas code to count events by code and hour,
+fill empty hours with zeros, and turn counts into shares for each code.
+It explained why shares make the timing patterns comparable when stops
+and collisions have different totals. It also helped write the code for
+finding peak hours, calculating timing gaps, and saving the summary
+tables and plots. For example, it helped me explain the five-hour
+difference between the peaks for unsafe-speed stops and collisions.
+
+4. Summarizing severe collisions
+AI helped draft the code for calculating hourly severe collision
+counts and percentages using records from 2023 onward. It helped me 
+explain that the percentage uses collisions with known severity as the 
+denominator and that an hour with no known-severity records has no percentage. 
+It also helped create the two plots and explain the difference between an 
+hourly count and an hourly percentage.
+
+5. Checking robustness
+AI helped me repeat the hourly comparison using all stops with a
+recorded Vehicle Code section during the included hours. I kept the same
+six codes and collision records so the comparison isolated the change
+in the stop definition.
+
+6. Writing R utilities and tests
+AI drafted functions for counting events by Vehicle Code and hour, 
+converting those counts to hourly shares, measuring the timing gap 
+between stops and collisions, and summarizing severe collisions by hour.
+
+Reflection on using AI
+-------------------------
+ChatGPT saved me a lot of time by giving me a starting point for the code and
+helping me break the analysis into smaller steps. I learned more when I
+asked why a step worked. For example, asking why we used hourly shares
+helped me understand how to compare the timing of stops and collisions
+even though the two datasets had different totals. Testing small examples
+also made it easier to see what the code should return for an empty hour
+or a collision with unknown severity.
+
+Next time, I would write out the expected result for a small example
+before asking ChatGPT to draft code. That would give me a quick way to
+check the suggestion and make sure I can explain the result in my own words.
 
 ===============================================================================
 4. JUSTIN KANG
