@@ -27,3 +27,24 @@ what_hourly_shares <- function(counts) {
   totals[totals == 0] <- NA_real_
   sweep(counts, 1, totals, "/")
 }
+
+
+# --- what_timing_gap ---------------------------------------------------------
+test_that("timing gaps range from zero to 100 for valid profiles", {
+  stops <- rbind(A = c(0.5, 0.5), B = c(1, 0), C = c(0.75, 0.25))
+  crashes <- rbind(A = c(0.5, 0.5), B = c(0, 1), C = c(0.5, 0.5))
+  expect_equal(what_timing_gap(stops, crashes), c(A = 0, B = 100, C = 25))
+})
+
+test_that("timing gaps reject sections in a different order", {
+  stops <- rbind(A = c(1, 0), B = c(0, 1))
+  crashes <- stops[2:1, ]
+  expect_error(what_timing_gap(stops, crashes))
+})
+
+test_that("timing gaps reject mismatched hours and are symmetric", {
+  stops <- rbind(A = c("8" = 1, "9" = 0))
+  crashes <- rbind(A = c("8" = 0.5, "9" = 0.5))
+  expect_error(what_timing_gap(stops, crashes[, 2:1, drop = FALSE]))
+  expect_equal(what_timing_gap(stops, crashes), what_timing_gap(crashes, stops))
+})
