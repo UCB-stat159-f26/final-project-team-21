@@ -285,10 +285,3 @@ or a collision with unknown severity.
 Next time, I would write out the expected result for a small example
 before asking ChatGPT to draft code. That would give me a quick way to
 check the suggestion and make sure I can explain the result in my own words.
-
-===============================================================================
-4. JUSTIN KANG
-===============================================================================
-
-(To be written by Justin: which AI tools were used, for what, and how the
-output was checked.)
