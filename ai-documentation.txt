@@ -8,8 +8,19 @@ every prompt and answer: the conversations were long, so instead we describe
 what the AI was used for in each phase, how we worked with it, how we checked
 its output, and the problems we ran into and how we solved them.
 
-Each team member describes their own use of AI below. Section 1 is Lance
-Li's; sections 2 to 4 are for Joshua, Jiwoo and Justin.
+Who wrote each section
+  - Section 1 (Lance Li) and section 3 (Jiwoo Lee) were written by those
+    members.
+  - Joshua Sundjojo and Justin Kang did not send their own entries, so
+    sections 2 and 4 were put together by Lance from the project record:
+    the starter prompts he shared with them (Appendix A), their merged pull
+    requests (#8 and #9) and commit history, and their reflections in
+    contributions.ipynb. They describe what that record shows, not
+    first-hand accounts, and say where something was not recorded.
+
+Each section follows the same outline: the tool and setup, what the AI
+helped with, and how its output was checked, followed by problems and a
+reflection on using AI where the member provided them.
 
 
 ===============================================================================
@@ -60,7 +71,7 @@ b) Research question and planning
    and what it targets, and where are the gaps?", with a where / when /
    what / workload split and suggested methods for each. The team discussed
    it and agreed to it, and each member took one part. The assistant also
-   summarised the deliverables from the course page and example projects.
+   summarized the deliverables from the course page and example projects.
 
 c) Shared data cleaning and EDA (PRs #3, #4, #5; 16 commits)
    The assistant inspected the raw files first, then drafted utils/clean.R
@@ -89,7 +100,8 @@ f) Team coordination
    The assistant drafted a group message telling teammates how to add their
    parts (own branch, notebooks in notebooks/, new packages in
    environment.yml, run from a fresh kernel), and suggested starter prompts
-   they could give their own AI tools. I edited and sent these myself.
+   they could give their own AI tools (Appendix A). I edited and sent
+   these myself.
 
 g) Reviewing teammates' work (PR #11)
    After Joshua, Jiwoo and Justin merged their notebooks, the assistant
@@ -107,8 +119,11 @@ h) Main report and contributions (PR #12 and later commits)
    and the assistant edited it for clarity.
 
 i) This file
-   The assistant drafted this description from our project notes and
-   conversation history; I reviewed and edited it.
+   The assistant drafted my section from our project notes and
+   conversation history; I reviewed and edited it. It also drafted
+   sections 2 and 4 from the record described at the top of this file,
+   and edited the whole file for a consistent layout. I reviewed the
+   result.
 
 1.3 How I checked the AI's work
 -------------------------------
@@ -121,8 +136,8 @@ i) This file
   - Data checks inside the notebooks, e.g. converted collision hours matched
     BPD's own Hour column for every record before we trusted the time zone
     handling.
-  - I read each notebook and diff before committing, and teammates reviewed
-    pull requests on GitHub.
+  - I read each notebook and diff before committing, and merged changes
+    through pull requests on GitHub.
   - The AI was sometimes wrong at first, so I asked it to verify claims
     rather than trust them. For example, its first guess for the Binder
     "403: Forbidden" error was that the repository was private; it was not,
@@ -216,72 +231,278 @@ caught by checking the data and testing.
 2. JOSHUA SUNDJOJO
 ===============================================================================
 
-(To be written by Joshua: which AI tools were used, for what, and how the
-output was checked.)
+(Put together by Lance Li from the project record)
+
+2.1 Tool and setup
+------------------
+Joshua worked on the "when" part of the research question
+(notebooks/04_when.ipynb) on his own branch, `when`. Lance shared starter
+prompts with the team (see 1.2 f): a shared-context prompt and one prompt
+for each part, reproduced in Appendix A. Joshua gave these prompts to an AI
+assistant to get started. Which AI tool he used, and how much of the code
+and text the AI wrote compared with Joshua himself, were not recorded. His
+reflection in contributions.ipynb says he worked on DataHub.
+
+2.2 What the AI helped with
+---------------------------
+The prompts asked the AI to read the existing notebooks, helpers and
+README; propose a plan before writing any code; reuse the cleaned data
+instead of re-cleaning; put helper functions in utils/ with testthat tests;
+build the notebook with 2 to 3 figures and a short written takeaway; make
+small commits; and explain each step so that Joshua could understand and
+defend it.
+
+The work merged in pull request #8 follows that outline:
+  - utils/timing.R: five documented functions, time_grid_shares(), tvd(),
+    time_cell_index(), perm_test_tvd() and monthly_average(), with 17
+    testthat tests (41 checks) in tests/test_timing.R.
+  - notebooks/04_when.ipynb, which starts from a written plan and then
+    compares the timing of enforcement stops and collisions: hour x weekday
+    heatmaps, the total variation distance between the two patterns with a
+    permutation test (1,000 shuffles, seed 159), a ranking of the hours
+    with the fewest stops relative to collisions, a month-by-month
+    comparison, and robustness checks.
+  - Four figures (figures/when_*.png) and two tables
+    (data/processed/when_cells.csv and when_gaps.csv).
+  - It reuses the enforcement-stop definition from 03_where and
+    enforcement_ratio() from utils/spatial.R, and needed no new packages.
+The work was committed in 40 small commits on 10 December.
+
+2.3 How the work was checked
+----------------------------
+  - Tests: the unit tests check tvd() against a hand calculation, and
+    check identical inputs, extreme cases, a fixed random seed, empty
+    hour x weekday cells, the dropped midnight hour and misspelled weekday
+    names.
+  - Robustness: the notebook checks that its results hold with injury
+    collisions only, with all stops, without January and February 2021,
+    and in each year from 2021 to 2025 separately.
+  - Fresh runs: the pull request reports that `make test` passed and that
+    the notebook runs top to bottom from a restarted kernel; the last
+    commit re-ran it from a fresh kernel.
+  - Lance merged pull request #8. In the final review (see 1.2 g), the
+    notebook was re-run in a fresh environment built from environment.yml
+    and reproduced its saved results, apart from last-digit floating-point
+    differences.
+
+2.4 Problems and how they were solved
+-------------------------------------
+From Joshua's reflection in contributions.ipynb and his notebook:
+  - testthat was not installed on DataHub, so his first test runs failed
+    with an error that had nothing to do with his code.
+  - He accidentally saved changes to a teammate's notebook and undid them
+    with `git restore`.
+  - The collision data have no records between midnight and 1 a.m., so the
+    timing comparisons use hours 1 to 23 for both datasets.
+  - January to April occur six times in the study window and the other
+    months five times, so raw monthly totals would be misleading.
+    monthly_average() divides each month's total by the number of times it
+    occurs.
+
+2.5 Reflection on using AI
+--------------------------
+Not provided. Joshua's general reflection on the project is in
+contributions.ipynb.
 
 
 ===============================================================================
 3. JIWOO LEE
 ===============================================================================
 
+3.1 Tool and setup
+------------------
 ChatGPT was the only AI tool I used for my part of the project. It helped
-me move faster by drafting code, explaining the analysis, and breaking
-the work into smaller steps. Here is how I used it at each stage.
+me move faster by drafting code, explaining the analysis, and breaking the
+work into smaller steps. Here is how I used it at each stage.
 
-1. Planning the notebook
-I gave ChatGPT the project the course instruction, which 
-it helped me organize my notebook around four steps: selecting records,
-comparing hourly patterns, analyzing severe collisions, and checking
-whether the results changed under a different stop definition. I used one of 
-my teammates' notebook as a guide for the layout of my Python notebook.
+3.2 What the AI helped with, by stage
+-------------------------------------
+a) Planning the notebook
+   I gave ChatGPT the course's project instructions, and it helped me
+   organize my notebook around four steps: selecting records, comparing
+   hourly patterns, analyzing severe collisions, and checking whether the
+   results changed under a different stop definition. I used one of my
+   teammates' notebooks as a guide for the layout of my Python notebook.
 
-2. Selecting the records and Vehicle Code sections
-AI helped draft and simplify the Python filters for officer-initiated
-vehicle and bicycle stops. It explained how a Vehicle Code section lets
-me compare stops for a violation with collisions where that violation
-was recorded as the primary contributing factor. It also helped me
-explain why I excluded midnight to 1 a.m. from both datasets and how the
-notebook selects six codes after requiring at least 30 stops and 30
-collisions per code.
+b) Selecting the records and Vehicle Code sections
+   AI helped draft and simplify the Python filters for officer-initiated
+   vehicle and bicycle stops. It explained how a Vehicle Code section lets
+   me compare stops for a violation with collisions where that violation
+   was recorded as the primary contributing factor. It also helped me
+   explain why I excluded midnight to 1 a.m. from both datasets and how the
+   notebook selects six codes after requiring at least 30 stops and 30
+   collisions per code.
 
-3. Comparing hourly stop and collision patterns
-AI helped draft the pandas code to count events by code and hour,
-fill empty hours with zeros, and turn counts into shares for each code.
-It explained why shares make the timing patterns comparable when stops
-and collisions have different totals. It also helped write the code for
-finding peak hours, calculating timing gaps, and saving the summary
-tables and plots. For example, it helped me explain the five-hour
-difference between the peaks for unsafe-speed stops and collisions.
+c) Comparing hourly stop and collision patterns
+   AI helped draft the pandas code to count events by code and hour, fill
+   empty hours with zeros, and turn counts into shares for each code. It
+   explained why shares make the timing patterns comparable when stops and
+   collisions have different totals. It also helped write the code for
+   finding peak hours, calculating timing gaps, and saving the summary
+   tables and plots. For example, it helped me explain the five-hour
+   difference between the peaks for unsafe-speed stops and collisions.
 
-4. Summarizing severe collisions
-AI helped draft the code for calculating hourly severe collision
-counts and percentages using records from 2023 onward. It helped me 
-explain that the percentage uses collisions with known severity as the 
-denominator and that an hour with no known-severity records has no percentage. 
-It also helped create the two plots and explain the difference between an 
-hourly count and an hourly percentage.
+d) Summarizing severe collisions
+   AI helped draft the code for calculating hourly severe collision counts
+   and percentages using records from 2023 onward. It helped me explain
+   that the percentage uses collisions with known severity as the
+   denominator and that an hour with no known-severity records has no
+   percentage. It also helped create the two plots and explain the
+   difference between an hourly count and an hourly percentage.
 
-5. Checking robustness
-AI helped me repeat the hourly comparison using all stops with a
-recorded Vehicle Code section during the included hours. I kept the same
-six codes and collision records so the comparison isolated the change
-in the stop definition.
+e) Checking robustness
+   AI helped me repeat the hourly comparison using all stops with a
+   recorded Vehicle Code section during the included hours. I kept the
+   same six codes and collision records so the comparison isolated the
+   change in the stop definition.
 
-6. Writing R utilities and tests
-AI drafted functions for counting events by Vehicle Code and hour, 
-converting those counts to hourly shares, measuring the timing gap 
-between stops and collisions, and summarizing severe collisions by hour.
+f) Writing R utilities and tests
+   AI drafted functions for counting events by Vehicle Code and hour,
+   converting those counts to hourly shares, measuring the timing gap
+   between stops and collisions, and summarizing severe collisions by hour.
 
-Reflection on using AI
--------------------------
-ChatGPT saved me a lot of time by giving me a starting point for the code and
-helping me break the analysis into smaller steps. I learned more when I
+3.3 How I checked the AI's work
+-------------------------------
+  - Tests: the R functions in utils/what.R have testthat tests in
+    tests/test_what.R that use small examples, such as an empty hour or a
+    collision with unknown severity, to show what the code should return.
+  - Robustness: I repeated the hourly comparison with all stops that have
+    a recorded Vehicle Code section (see 3.2 e).
+  - In the final review (see 1.2 g and 1.4), the notebook was re-run in a
+    fresh environment and reproduced its saved results exactly.
+
+3.4 Reflection on using AI
+--------------------------
+ChatGPT saved me a lot of time by giving me a starting point for the code
+and helping me break the analysis into smaller steps. I learned more when I
 asked why a step worked. For example, asking why we used hourly shares
-helped me understand how to compare the timing of stops and collisions
-even though the two datasets had different totals. Testing small examples
-also made it easier to see what the code should return for an empty hour
-or a collision with unknown severity.
+helped me understand how to compare the timing of stops and collisions even
+though the two datasets had different totals. Testing small examples also
+made it easier to see what the code should return for an empty hour or a
+collision with unknown severity.
 
-Next time, I would write out the expected result for a small example
-before asking ChatGPT to draft code. That would give me a quick way to
-check the suggestion and make sure I can explain the result in my own words.
+Next time, I would write out the expected result for a small example before
+asking ChatGPT to draft code. That would give me a quick way to check the
+suggestion and make sure I can explain the result in my own words.
+
+
+===============================================================================
+4. JUSTIN KANG
+===============================================================================
+
+(Put together by Lance Li from the project record)
+
+4.1 Tool and setup
+------------------
+Justin worked on the "workload" part of the research question
+(notebooks/06_workload.ipynb) on his own branch, `workload`. Like Joshua,
+he received the shared-context prompt and a prompt for his part (Appendix
+A), and gave them to an AI assistant to get started. Which AI tool he
+used, and how much of the code and text the AI wrote compared with Justin
+himself, were not recorded.
+
+4.2 What the AI helped with
+---------------------------
+The prompts asked the AI for the same workflow as in 2.2 (read the existing
+work, propose a plan first, put helpers with tests in utils/, build a
+notebook with 2 to 3 figures and a takeaway, make small commits, explain
+each step), applied to the question of whether traffic enforcement drops
+when officers are busy with other calls.
+
+The work merged in pull request #9 follows that outline:
+  - utils/workload.R: five documented functions, is_public_call(),
+    hourly_counts(), expected_counts(), busy_bins() and glm_rate_ratio(),
+    with 14 testthat tests (28 checks) in tests/test_workload.R.
+  - notebooks/06_workload.ipynb, which defines workload as calls from the
+    public, builds a table with one row per hour from January 2021 to April
+    2026, compares the daily rhythm of calls, stops and collisions, models
+    hourly enforcement stops against hourly calls with a quasi-Poisson
+    regression that holds the hour x weekday slot and the month fixed,
+    checks the result with other measures of workload, and asks whether
+    workload explains the weekday-afternoon gap found in 04_when.
+  - Three figures (figures/workload_*.png), four tables in data/processed/
+    and a description of the notebook in the README.
+  - Two parts of the prompt were changed: the calls data had already been
+    downloaded and cleaned in 01_clean, so nothing new was downloaded, and
+    the comparison by area was dropped because calls only have block
+    addresses and ZIP codes, too coarse for a reliable test.
+The work was committed in 10 small commits on 11 December.
+
+4.3 How the work was checked
+----------------------------
+  - Tests: the unit tests include the 23- and 25-hour days when daylight
+    saving time starts and ends, and check expected_counts() against an
+    equivalent Poisson model fitted with glm().
+  - Robustness: the hourly totals were checked against the source tables,
+    and the main result was checked with urgent calls, non-traffic calls,
+    calls in the previous hour, daily totals and each year separately.
+  - Fresh runs: the pull request reports that `make test` passed (138
+    tests across the team at the time) and that the notebook ran top to
+    bottom from a fresh kernel with no errors or warnings.
+  - Lance merged pull request #9. In the final review (see 1.2 g), the
+    notebook was re-run in a fresh environment built from environment.yml
+    and reproduced its saved results, apart from last-digit floating-point
+    differences.
+
+4.4 Problems and how they were solved
+-------------------------------------
+From Justin's reflection in contributions.ipynb and his notebook:
+  - The calls data include the traffic stops themselves: every stop is
+    also logged as a "CFS T - Traffic Stop" call. Counting all calls as
+    workload would have tied stops to workload by construction, so
+    workload was defined as calls from the public only.
+  - Calls and stops both follow the time of day, so raw hourly counts
+    mostly measure the clock. Each hour was compared with what is usual for
+    the same hour and weekday in the same month instead.
+  - The download does not document the call priority codes, so their
+    meaning was read from the call types they contain, and Level 1 calls
+    were treated as urgent.
+
+4.5 Reflection on using AI
+--------------------------
+Not provided. Justin's general reflection on the project is in
+contributions.ipynb.
+
+
+===============================================================================
+APPENDIX A. STARTER PROMPTS SHARED WITH TEAMMATES
+===============================================================================
+
+The assistant drafted these prompts and Lance sent them to the team (see
+1.2 f). They were meant to be pasted into an AI assistant: the shared
+context first, then the prompt for one part. The prompt for the "what"
+part is left out because Jiwoo describes her own use of AI in section 3.
+
+Shared context (everyone):
+  I'm on a Stat 159 final project team, repo
+  UCB-stat159-f26/final-project-team-21 (R, Jupyter notebooks with the IR
+  kernel). Research question: "Is Berkeley's traffic enforcement aligned
+  with crash risk and police workload: where, when, what, and where are the
+  gaps?" Data cleaning (utils/clean.R, notebooks/01_clean.ipynb), EDA
+  (02_eda.ipynb) and the "where" analysis (03_where.ipynb, utils/spatial.R)
+  are done. Read those files and the README first, and reuse the cleaned
+  data and helpers instead of re-cleaning.
+  Rules: work on my own branch and open a PR, never commit to main.
+  Notebooks go in notebooks/, reusable functions go in utils/ with testthat
+  tests in tests/. Use relative paths. Add any new R package to
+  environment.yml (as r-<name>) so Binder works. The notebook must run top
+  to bottom from a fresh kernel. Make small commits with clear messages. No
+  files over 50 MB. Explain each step so I understand it and can defend it.
+
+Joshua (when):
+  My part is WHEN. Build notebooks/04_when.ipynb comparing the timing of
+  traffic stops and collisions: by hour of day, day of week, and month or
+  season. Show where enforcement timing lines up with crash timing and
+  where it doesn't (for example high-crash hours with few stops). Put
+  helpers in utils/, with tests. Make 2-3 clear figures and a short written
+  takeaway. Start by proposing a plan before you write code.
+
+Justin (workload):
+  My part is WORKLOAD. Build notebooks/06_workload.ipynb using Berkeley
+  police calls-for-service data to ask whether traffic enforcement drops
+  when officers are busy with other calls (by hour, day, or area). Find and
+  load the calls data if it isn't in the repo yet (document the source, and
+  keep big raw files out of git). Compare call volume against stop volume
+  and crash counts. Put helpers in utils/, with tests. Make 2-3 clear
+  figures and a short written takeaway. Start by proposing a plan before
+  you write code.
